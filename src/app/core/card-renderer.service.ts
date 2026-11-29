@@ -343,21 +343,6 @@ export class CardRendererService {
     });
   }
 
-  private async loadImageSegmenter() {
-    if (this.imageSegmenter) return;
-    const vision = await FilesetResolver.forVisionTasks('./mediapipe/wasm');
-    this.imageSegmenter = await ImageSegmenter.createFromOptions(vision, {
-      baseOptions: {
-        modelAssetPath:
-          'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',
-        delegate: 'GPU',
-      },
-      runningMode: 'IMAGE',
-      outputCategoryMask: false,
-      outputConfidenceMasks: true,
-    });
-  }
-
   private async loadCanvasFonts() {
     if (!document.fonts) return;
     await Promise.all([

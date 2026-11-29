@@ -121,7 +121,7 @@ export class TemplateCardRendererService {
     // The template includes fixed example lettering in the left portrait panel.
     // Clear it *before* drawing the person/camera, so the replacement never
     // creates a solid rectangle over the player.
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = 'transparent';
     ctx.fillRect(192, 481, 176, 168);
   }
 
