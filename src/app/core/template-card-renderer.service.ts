@@ -118,51 +118,11 @@ export class TemplateCardRendererService {
   }
 
   private clearTemplateScoreAndPosition(ctx: CanvasRenderingContext2D) {
-    // The source artwork includes placeholder score/position text. Remove only
-    // its dark printed pixels, not the whole panel: a solid white rectangle
-    // causes the different-colored box seen behind the live rating.
-    const x0 = 192, y0 = 481, width = 176, height = 168;
-    const image = ctx.getImageData(0, 0, this.width, this.height);
-    const source = new Uint8ClampedArray(image.data);
-    const data = image.data;
-    const pitch = this.width * 4;
-    const dark = (x: number, y: number): boolean => {
-      const i = y * pitch + x * 4;
-      // Placeholder letters are near-black; the surrounding portrait panel
-      // and light decorative artwork are not.
-      return source[i] < 125 && source[i + 1] < 125 && source[i + 2] < 125;
-    };
-    for (let y = y0; y < y0 + height; y++) {
-      for (let x = x0; x < x0 + width; x++) {
-        let printed = false;
-        // Include antialiased letter edges without repainting the entire area.
-        for (let dy = -2; dy <= 2 && !printed; dy++) {
-          for (let dx = -2; dx <= 2; dx++) {
-            const sx = x + dx, sy = y + dy;
-            if (sx >= x0 && sx < x0 + width &&
-                sy >= y0 && sy < y0 + height && dark(sx, sy)) {
-              printed = true;
-              break;
-            }
-          }
-        }
-        if (!printed) continue;
-        // Borrow the closest clean color from the same scanline, preserving
-        // the original panel shade instead of adding a rectangular fill.
-        let sampleX = -1;
-        for (let radius = 3; radius <= 48; radius++) {
-          const left = x - radius, right = x + radius;
-          if (left >= x0 && !dark(left, y)) { sampleX = left; break; }
-          if (right < x0 + width && !dark(right, y)) { sampleX = right; break; }
-        }
-        if (sampleX < 0) continue;
-        const i = y * pitch + x * 4, sample = y * pitch + sampleX * 4;
-        data[i] = source[sample];
-        data[i + 1] = source[sample + 1];
-        data[i + 2] = source[sample + 2];
-      }
-    }
-    ctx.putImageData(image, 0, 0);
+    // The template includes fixed example lettering in the left portrait panel.
+    // Clear it *before* drawing the person/camera, so the replacement never
+    // creates a solid rectangle over the player.
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(192, 481, 176, 168);
   }
 
   private drawCardInformation(ctx: CanvasRenderingContext2D, data: CardData) {
