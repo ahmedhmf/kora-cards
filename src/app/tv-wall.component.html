@@ -1,115 +1,260 @@
 <main class="wall-shell">
   <header class="wall-header" aria-label="Event partners">
-    <div class="wall-header-partner wall-header-left" aria-label="KORA Experience">
-      <img src="/brand/kora-tv-white.svg" alt="KORA" class="wall-header-logo wall-kora-mark">
-      <span class="wall-experience">EXPERIENCE</span>
-    </div>
     <div class="wall-header-center" aria-label="Social Football League">
-      <img src="/brand/sfl-tv-white.png" alt="SFL — Social Football League" class="wall-header-logo wall-sfl-mark">
-    </div>
-    <div class="wall-header-partner wall-header-right">
-      <img src="/brand/refuel-tv-white.svg" alt="REFUEL" class="wall-header-logo wall-refuel-mark">
+      <img src="/brand/kora-tv-white.svg" alt="KORA" class="wall-header-logo wall-kora-mark" />
+      <span class="wall-experience">EXPERIENCE</span>
     </div>
   </header>
 
   <section class="wall-lock" *ngIf="!connected()">
     <div class="lock-eyebrow">KORA / EVENT DISPLAY</div>
-    <h1>THE PLAYER<br><em>WALL</em></h1>
-    <p>Show event-approved KORA player cards and rendered-ball videos on your TV for one hour after upload, with automatic tile flips as new media arrives.</p>
-    <form (submit)="$event.preventDefault();connect()" class="wall-login">
+    <h1>THE PLAYER<br /><em>WALL</em></h1>
+    <p>
+      Show event-approved KORA player cards and rendered-ball videos on your TV for one hour after
+      upload, with automatic tile flips as new media arrives.
+    </p>
+    <form (submit)="$event.preventDefault(); connect()" class="wall-login">
       <label for="wall-code">EVENT DISPLAY ACCESS CODE</label>
-      <input id="wall-code" type="password" [ngModel]="accessCode()" (ngModelChange)="accessCode.set($event)"
-        name="wallCode" autocomplete="off" placeholder="Enter your TV display code"
-        aria-label="Event display access code" required>
-      <button type="submit" [disabled]="loading()||!accessCode().trim()">
-        {{loading() ? 'CONNECTING…' : 'OPEN PLAYER WALL'}} <span>→</span>
+      <input
+        id="wall-code"
+        type="password"
+        [ngModel]="accessCode()"
+        (ngModelChange)="accessCode.set($event)"
+        name="wallCode"
+        autocomplete="off"
+        placeholder="Enter your TV display code"
+        aria-label="Event display access code"
+        required
+      />
+      <button type="submit" [disabled]="loading() || !accessCode().trim()">
+        {{ loading() ? 'CONNECTING…' : 'OPEN PLAYER WALL' }} <span>→</span>
       </button>
     </form>
-    <p class="wall-error" *ngIf="error()" role="alert">{{error()}}</p>
-    <small>This screen is for authorized event displays only. No player contact details appear here.</small>
+    <p class="wall-error" *ngIf="error()" role="alert">{{ error() }}</p>
+    <small
+      >This screen is for authorized event displays only. No player contact details appear
+      here.</small
+    >
   </section>
 
   <section class="wall-stage" *ngIf="connected()">
-    <div class="wall-grid" aria-label="Live 6 column by 2 row grid of KORA cards and rendered-ball videos">
-      <div *ngFor="let tile of tiles();index as i;trackBy:trackTile" class="wall-tile">
+    <div
+      class="wall-grid"
+      aria-label="Live 6 column by 2 row grid of KORA cards and rendered-ball videos"
+    >
+      <div *ngFor="let tile of tiles(); index as i; trackBy: trackTile" class="wall-tile">
         <div class="wall-flipper" [class.is-flipped]="tile.flipped">
           <div class="wall-face wall-front">
             <div class="wall-card-pair" *ngIf="tile.front as media">
               <ng-container *ngIf="media.kind === 'card'">
-                <img class="wall-player-img" [src]="media.url" alt="KORA event player card" loading="eager">
-                <button class="wall-qr-side" type="button" (click)="showQr(media)" title="Enlarge this card's download QR code" aria-label="Enlarge card download QR code">
-                  <img [src]="qrImage(media)" alt="QR code to download this player card">
+                <img
+                  class="wall-player-img"
+                  [src]="media.url"
+                  alt="KORA event player card"
+                  loading="eager"
+                />
+                <button
+                  class="wall-qr-side"
+                  type="button"
+                  (click)="showQr(media)"
+                  title="Enlarge this card's download QR code"
+                  aria-label="Enlarge card download QR code"
+                >
+                  <img [src]="qrImage(media)" alt="QR code to download this player card" />
                 </button>
               </ng-container>
-              <video *ngIf="media.kind === 'video'" class="wall-ball-video" [src]="media.url"
-                [wallVisible]="!tile.flipped" muted loop playsinline preload="metadata" disablepictureinpicture
-                aria-label="KORA rendered football animation"></video>
-              <button *ngIf="media.kind === 'video' && media.qrUrl" class="wall-qr-side wall-video-qr" type="button" (click)="showQr(media)" title="Enlarge ball video download QR" aria-label="Enlarge ball video download QR">
-                <img [src]="qrImage(media)" alt="QR code to download this ball MP4">
+              <video
+                *ngIf="media.kind === 'video'"
+                class="wall-ball-video"
+                [src]="media.url"
+                [wallVisible]="!tile.flipped"
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                disablepictureinpicture
+                aria-label="KORA rendered football animation"
+              ></video>
+              <button
+                *ngIf="media.kind === 'video' && media.qrUrl"
+                class="wall-qr-side wall-video-qr"
+                type="button"
+                (click)="showQr(media)"
+                title="Enlarge ball video download QR"
+                aria-label="Enlarge ball video download QR"
+              >
+                <img [src]="qrImage(media)" alt="QR code to download this ball MP4" />
               </button>
             </div>
-            <div class="wall-placeholder" *ngIf="!tile.front"><img [src]="i % 2 === 0 ? '/brand/kora-tv-white.svg' : '/brand/sfl-tv-white.png'" [alt]="i % 2 === 0 ? 'KORA' : 'Social Football League'" [class.wall-placeholder-sfl]="i % 2 !== 0"></div>
+            <div class="wall-placeholder" *ngIf="!tile.front">
+              <img
+                src="/brand/kora-tv-white.svg"
+                alt="Social Football League"
+              />
+            </div>
           </div>
           <div class="wall-face wall-back">
             <div class="wall-card-pair" *ngIf="tile.back as media">
               <ng-container *ngIf="media.kind === 'card'">
-                <img class="wall-player-img" [src]="media.url" alt="KORA event player card" loading="eager">
-                <button class="wall-qr-side" type="button" (click)="showQr(media)" title="Enlarge this card's download QR code" aria-label="Enlarge card download QR code">
-                  <img [src]="qrImage(media)" alt="QR code to download this player card">
+                <img
+                  class="wall-player-img"
+                  [src]="media.url"
+                  alt="KORA event player card"
+                  loading="eager"
+                />
+                <button
+                  class="wall-qr-side"
+                  type="button"
+                  (click)="showQr(media)"
+                  title="Enlarge this card's download QR code"
+                  aria-label="Enlarge card download QR code"
+                >
+                  <img [src]="qrImage(media)" alt="QR code to download this player card" />
                 </button>
               </ng-container>
-              <video *ngIf="media.kind === 'video'" class="wall-ball-video" [src]="media.url"
-                [wallVisible]="tile.flipped" muted loop playsinline preload="metadata" disablepictureinpicture
-                aria-label="KORA rendered football animation"></video>
-              <button *ngIf="media.kind === 'video' && media.qrUrl" class="wall-qr-side wall-video-qr" type="button" (click)="showQr(media)" title="Enlarge ball video download QR" aria-label="Enlarge ball video download QR">
-                <img [src]="qrImage(media)" alt="QR code to download this ball MP4">
+              <video
+                *ngIf="media.kind === 'video'"
+                class="wall-ball-video"
+                [src]="media.url"
+                [wallVisible]="tile.flipped"
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                disablepictureinpicture
+                aria-label="KORA rendered football animation"
+              ></video>
+              <button
+                *ngIf="media.kind === 'video' && media.qrUrl"
+                class="wall-qr-side wall-video-qr"
+                type="button"
+                (click)="showQr(media)"
+                title="Enlarge ball video download QR"
+                aria-label="Enlarge ball video download QR"
+              >
+                <img [src]="qrImage(media)" alt="QR code to download this ball MP4" />
               </button>
             </div>
-            <div class="wall-placeholder" *ngIf="!tile.back"><img [src]="i % 2 === 0 ? '/brand/kora-tv-white.svg' : '/brand/sfl-tv-white.png'" [alt]="i % 2 === 0 ? 'KORA' : 'Social Football League'" [class.wall-placeholder-sfl]="i % 2 !== 0"></div>
+            <div class="wall-placeholder" *ngIf="!tile.back">
+              <img
+                [src]="i % 2 === 0 ? '/brand/kora-tv-white.svg' : '/brand/sfl-tv-white.png'"
+                [alt]="i % 2 === 0 ? 'KORA' : 'Social Football League'"
+                [class.wall-placeholder-sfl]="i % 2 !== 0"
+              />
+            </div>
           </div>
         </div>
       </div>
     </div>
-    <div class="wall-qr-modal" *ngIf="enlargedQr() as card" role="dialog" aria-modal="true" aria-label="Scan QR code to download KORA media">
+    <div
+      class="wall-qr-modal"
+      *ngIf="enlargedQr() as card"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Scan QR code to download KORA media"
+    >
       <div class="wall-qr-modal-inner">
-        <button class="wall-qr-dismiss" type="button" (click)="closeQr()" aria-label="Close enlarged QR code">×</button>
-        <img *ngIf="card.kind === 'card'" class="wall-qr-modal-card" [src]="card.url" alt="Selected KORA player card">
-        <video *ngIf="card.kind === 'video'" class="wall-qr-modal-card" [src]="card.url" autoplay muted loop playsinline controls aria-label="Selected KORA ball animation"></video>
+        <button
+          class="wall-qr-dismiss"
+          type="button"
+          (click)="closeQr()"
+          aria-label="Close enlarged QR code"
+        >
+          ×
+        </button>
+        <img
+          *ngIf="card.kind === 'card'"
+          class="wall-qr-modal-card"
+          [src]="card.url"
+          alt="Selected KORA player card"
+        />
+        <video
+          *ngIf="card.kind === 'video'"
+          class="wall-qr-modal-card"
+          [src]="card.url"
+          autoplay
+          muted
+          loop
+          playsinline
+          controls
+          aria-label="Selected KORA ball animation"
+        ></video>
         <div class="wall-qr-modal-scan">
-          <strong>{{card.kind === 'video' ? 'SCAN TO GET YOUR BALL VIDEO' : 'SCAN TO GET YOUR CARD'}}</strong>
-          <img [src]="qrImage(card)" alt="Scannable QR code to download the selected KORA media">
-          <p>Point your phone camera here to download {{card.kind === 'video' ? 'this MP4 video' : 'this player card'}}.</p>
-          <a class="wall-qr-test-link" [href]="card.qrUrl" target="_blank" rel="noopener noreferrer">Test download link ↗</a>
+          <strong>{{
+            card.kind === 'video' ? 'SCAN TO GET YOUR BALL VIDEO' : 'SCAN TO GET YOUR CARD'
+          }}</strong>
+          <img [src]="qrImage(card)" alt="Scannable QR code to download the selected KORA media" />
+          <p>
+            Point your phone camera here to download
+            {{ card.kind === 'video' ? 'this MP4 video' : 'this player card' }}.
+          </p>
+          <a class="wall-qr-test-link" [href]="card.qrUrl" target="_blank" rel="noopener noreferrer"
+            >Test download link ↗</a
+          >
           <small>QR link valid for 7 days after upload.</small>
         </div>
       </div>
     </div>
-    <div class="wall-qr-modal wall-instagram-modal" *ngIf="instagramPopupOpen()" role="dialog" aria-modal="true" aria-label="Scan the KORA Instagram QR code">
+    <div
+      class="wall-qr-modal wall-instagram-modal"
+      *ngIf="instagramPopupOpen()"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Scan the KORA Instagram QR code"
+    >
       <div class="wall-instagram-modal-inner">
-        <button class="wall-qr-dismiss" type="button" (click)="closeInstagramQr()" aria-label="Close Instagram QR code">×</button>
+        <button
+          class="wall-qr-dismiss"
+          type="button"
+          (click)="closeInstagramQr()"
+          aria-label="Close Instagram QR code"
+        >
+          ×
+        </button>
         <div class="wall-instagram-modal-copy">
           <strong>FOLLOW KORA ON INSTAGRAM</strong>
           <span>@koraballs</span>
         </div>
         <div class="wall-instagram-bigqr">
-          <img [src]="instagramQr" alt="Large scannable QR code for instagram.com/koraballs">
+          <img [src]="instagramQr" alt="Large scannable QR code for instagram.com/koraballs" />
           <span class="wall-instagram-center" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
               <circle cx="12" cy="12" r="4.2"></circle>
               <circle cx="18" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
             </svg>
           </span>
         </div>
-        <a [href]="instagramUrl" target="_blank" rel="noopener noreferrer" class="wall-qr-test-link">Open @koraballs on Instagram ↗</a>
+        <a [href]="instagramUrl" target="_blank" rel="noopener noreferrer" class="wall-qr-test-link"
+          >Open @koraballs on Instagram ↗</a
+        >
       </div>
     </div>
     <div class="wall-bottom">
       <div class="wall-instagram">
-        <button class="wall-instagram-qr" type="button" (click)="showInstagramQr()" aria-label="Enlarge Instagram QR code for @koraballs">
-          <img [src]="instagramQr" alt="QR code for instagram.com/koraballs">
+        <button
+          class="wall-instagram-qr"
+          type="button"
+          (click)="showInstagramQr()"
+          aria-label="Enlarge Instagram QR code for @koraballs"
+        >
+          <img [src]="instagramQr" alt="QR code for instagram.com/koraballs" />
           <span class="wall-instagram-center" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
               <circle cx="12" cy="12" r="4.2"></circle>
               <circle cx="18" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
@@ -121,12 +266,34 @@
           <span>@koraballs</span>
         </div>
       </div>
-      <span class="wall-warning" *ngIf="error()" role="status">{{error()}}</span>
+      <span class="wall-warning" *ngIf="error()" role="status">{{ error() }}</span>
       <div class="wall-footer-controls">
         <span class="wall-live"><i></i> LIVE</span>
-        <button class="wall-header-btn" type="button" (click)="showNewestCardQr()" [disabled]="!hasCards()" title="Show a large QR for the newest card">⛶ SCAN CARD</button>
-        <button class="wall-header-btn" type="button" (click)="toggleFullscreen()" title="Toggle fullscreen">⛶ FULLSCREEN</button>
-        <button class="wall-header-btn wall-exit" type="button" (click)="disconnect()" title="Lock the wall">LOCK</button>
+        <button
+          class="wall-header-btn"
+          type="button"
+          (click)="showNewestCardQr()"
+          [disabled]="!hasCards()"
+          title="Show a large QR for the newest card"
+        >
+          ⛶ SCAN CARD
+        </button>
+        <button
+          class="wall-header-btn"
+          type="button"
+          (click)="toggleFullscreen()"
+          title="Toggle fullscreen"
+        >
+          ⛶ FULLSCREEN
+        </button>
+        <button
+          class="wall-header-btn wall-exit"
+          type="button"
+          (click)="disconnect()"
+          title="Lock the wall"
+        >
+          LOCK
+        </button>
       </div>
     </div>
   </section>
